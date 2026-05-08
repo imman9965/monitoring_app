@@ -82,6 +82,15 @@ class _HomePageState extends State<HomePage> {
               BackgroundLocationService.stop();
             }
             context.read<AttendanceBloc>().add(LoadStatusRequested());
+          } else if (state is AttendanceStatusLoaded) {
+            // Re-arm tracking after relaunch: if the server still has us
+            // checked in (e.g., the app was killed mid-shift), the foreground
+            // service needs to restart — start() is idempotent.
+            if (state.isCheckedIn) {
+              BackgroundLocationService.start();
+            } else {
+              BackgroundLocationService.stop();
+            }
           } else if (state is AttendanceFailure) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(

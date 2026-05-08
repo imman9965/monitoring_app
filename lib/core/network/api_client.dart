@@ -37,11 +37,12 @@ class ApiClient {
       ),
     );
 
-    // Logging in debug
+    // Logging in debug. requestBody is OFF — login/register payloads include
+    // raw passwords and OTP codes that we don't want in plaintext logs.
     assert(() {
       dio.interceptors.add(
         LogInterceptor(
-          requestBody: true,
+          requestBody: false,
           responseBody: true,
           requestHeader: false,
           error: true,

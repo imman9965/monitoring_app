@@ -1,7 +1,6 @@
 import '../config/flavor_config.dart';
 
 class AppConstants {
-  // Resolved at runtime via FlavorConfig
   static String get baseUrl => FlavorConfig.instance.apiUrl;
   static String get socketUrl => FlavorConfig.instance.socketUrl;
 
@@ -11,6 +10,13 @@ class AppConstants {
   // Storage keys
   static const String tokenKey = 'auth_token';
   static const String userKey = 'auth_user';
+
+
+  static const String mapsApiKey = String.fromEnvironment(
+    'MAPS_KEY',
+    defaultValue: 'AIzaSyDP25Rp5yBYBy7casKRmWo_MESZDkZrqhk',
+  );
+
 }
 
 class ApiPaths {

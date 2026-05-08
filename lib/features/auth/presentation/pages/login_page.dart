@@ -26,6 +26,8 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
   @override
   void initState() {
     super.initState();
+    _phoneCtrl.text = "+91 ";
+
     _tabs = TabController(length: 2, vsync: this);
   }
 

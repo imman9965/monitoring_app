@@ -37,11 +37,12 @@ class FlavorConfig {
   static void init({required Flavor flavor}) {
     const apiUrl = String.fromEnvironment(
       'API_URL',
-      defaultValue: 'http://10.0.2.2:5000/api',
+      defaultValue: 'http://127.0.0.1:5000/api',
     );
+
     const socketUrl = String.fromEnvironment(
       'SOCKET_URL',
-      defaultValue: 'http://10.0.2.2:5000',
+      defaultValue: 'http://127.0.0.1:5000',
     );
 
     _instance = FlavorConfig._(
@@ -49,10 +50,9 @@ class FlavorConfig {
       appName: flavor == Flavor.admin ? 'Attendance Admin' : 'Attendance',
       apiUrl: apiUrl,
       socketUrl: socketUrl,
-      // The user flavor needs background location for live tracking;
-      // admin flavor does not (admins only watch).
       enableBackgroundLocation: flavor == Flavor.user,
       enableAdminFeatures: flavor == Flavor.admin,
     );
+
   }
 }

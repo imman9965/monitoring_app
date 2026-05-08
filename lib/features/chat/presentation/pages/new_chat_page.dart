@@ -5,10 +5,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../data/models/chat_model.dart';
 import '../../logic/bloc/chat_list_bloc.dart';
 
-/// Admin-only page to start a new conversation.
-///
-/// - Pick one member → opens a direct chat
-/// - Pick multiple members → creates a group (asks for a name first)
+
 class NewChatPage extends StatefulWidget {
   const NewChatPage({super.key});
 
@@ -37,31 +34,36 @@ class _NewChatPageState extends State<NewChatPage> {
 
     // Group — ask for a name
     final controller = TextEditingController();
-    final name = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Name your group'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(
-            hintText: 'e.g. Field Team, Q4 Project',
+    String? name;
+    try {
+      name = await showDialog<String>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Name your group'),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            textCapitalization: TextCapitalization.words,
+            decoration: const InputDecoration(
+              hintText: 'e.g. Field Team, Q4 Project',
+            ),
+            onSubmitted: (v) => Navigator.of(ctx).pop(v.trim()),
           ),
-          onSubmitted: (v) => Navigator.of(ctx).pop(v.trim()),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
+              child: const Text('Create'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
-            child: const Text('Create'),
-          ),
-        ],
-      ),
-    );
+      );
+    } finally {
+      controller.dispose();
+    }
 
     if (name == null || name.isEmpty) return;
     if (!mounted) return;

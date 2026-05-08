@@ -103,7 +103,7 @@ class AdminBloc extends Bloc<AdminEvent, AdminState> {
     if (stats.isLeft() || employees.isLeft()) {
       final message = stats.fold((f) => f.message, (_) => null) ??
           employees.fold((f) => f.message, (_) => 'Failed to load dashboard');
-      emit(AdminError(message));
+      emit(AdminError(message!));
       return;
     }
     emit(DashboardLoaded(

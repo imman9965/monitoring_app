@@ -185,10 +185,20 @@ class ChatRoomBloc extends Bloc<ChatRoomEvent, ChatRoomState> {
     final s = state as ChatRoomLoaded;
     emit(s.copyWith(sending: true));
     final result = await _repository.sendMessage(e.roomId, e.content);
+    // Read state AFTER the await — a socket echo may have already appended
+    // the message via _onIncoming concurrently. Using the captured `s` would
+    // overwrite that append and the message would disappear from the UI.
+    final cur = state;
+    if (cur is! ChatRoomLoaded) return;
     result.fold(
-      (f) => emit(s.copyWith(sending: false)),
-      // Server broadcasts the message back via socket; let _onIncoming append it.
-      (_) => emit(s.copyWith(sending: false)),
+      (f) => emit(cur.copyWith(sending: false)),
+      (msg) {
+        final hasIt = cur.messages.any((m) => m.id == msg.id);
+        emit(cur.copyWith(
+          sending: false,
+          messages: hasIt ? cur.messages : [...cur.messages, msg],
+        ));
+      },
     );
   }
 

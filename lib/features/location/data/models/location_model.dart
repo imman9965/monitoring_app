@@ -27,8 +27,11 @@ class LiveLocationModel extends Equatable {
     double? toDouble(dynamic v) =>
         v == null ? null : (v is num ? v.toDouble() : double.tryParse(v.toString()));
 
+    // Accept both snake_case (REST + admin location_update event) and
+    // camelCase (employee `location:broadcast` socket event).
+    final rawId = json['employee_id'] ?? json['employeeId'];
     return LiveLocationModel(
-      employeeId: json['employee_id'] as int,
+      employeeId: rawId is int ? rawId : int.parse(rawId.toString()),
       name: json['name'] ?? json['employeeName'] ?? '',
       email: json['email'] ?? '',
       latitude: toDouble(json['latitude'])!,
@@ -37,7 +40,7 @@ class LiveLocationModel extends Equatable {
       speed: toDouble(json['speed']),
       heading: toDouble(json['heading']),
       updatedAt: DateTime.parse(
-        (json['updated_at'] ?? json['timestamp'] ?? DateTime.now().toIso8601String()).toString(),
+        (json['updated_at'] ?? json['updatedAt'] ?? json['timestamp'] ?? DateTime.now().toIso8601String()).toString(),
       ),
     );
   }

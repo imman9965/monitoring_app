@@ -9,9 +9,10 @@ import 'package:geolocator/geolocator.dart';
 // Background isolate cannot access FlavorConfig — use compile-time constants here.
 const _bgApiUrl = String.fromEnvironment(
   'API_URL',
-  defaultValue: 'http://10.0.2.2:5000/api',
+  defaultValue: 'http://127.0.0.1:5000/api',
 );
-const _bgUpdateIntervalSeconds = 7;
+
+const _bgUpdateIntervalSeconds = 15;
 const _bgTokenKey = 'auth_token';
 const _bgUpdatePath = '/location/update';
 
@@ -68,7 +69,13 @@ void _onStart(ServiceInstance service) async {
   const storage = FlutterSecureStorage();
   final dio = Dio(BaseOptions(baseUrl: _bgApiUrl));
 
+  // In-flight guard — prevents stacked location requests if a tick takes
+  // longer than the timer interval (slow GPS fix or slow network).
+  var busy = false;
+
   Timer.periodic(const Duration(seconds: _bgUpdateIntervalSeconds), (timer) async {
+    if (busy) return;
+    busy = true;
     try {
       final token = await storage.read(key: _bgTokenKey);
       if (token == null) {
@@ -105,6 +112,8 @@ void _onStart(ServiceInstance service) async {
       }
     } catch (e) {
       if (kDebugMode) print('Background location error: $e');
+    } finally {
+      busy = false;
     }
   });
 }

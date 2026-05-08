@@ -1,51 +1,53 @@
-// android/app/build.gradle
+// android/app/build.gradle.kts
 //
-// Flavor-aware build configuration. Replace your existing app-level build.gradle
-// with this content, or merge the `flavorDimensions` and `productFlavors` blocks.
+// Flavor-aware build configuration. Two flavors share one codebase:
+//   - "user"  -> com.howdy.attendance        (employee app)
+//   - "admin" -> com.howdy.attendance.admin  (admin app, side-by-side install)
+
+import java.util.Properties
+import java.io.FileInputStream
 
 plugins {
-    id "com.android.application"
-    id "kotlin-android"
-    id "dev.flutter.flutter-gradle-plugin"
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("dev.flutter.flutter-gradle-plugin")
 }
 
-def localProperties = new Properties()
-def localPropertiesFile = rootProject.file('local.properties')
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
 if (localPropertiesFile.exists()) {
-    localPropertiesFile.withReader('UTF-8') { reader ->
-        localProperties.load(reader)
-    }
+    FileInputStream(localPropertiesFile).use { localProperties.load(it) }
 }
 
-def flutterVersionCode = localProperties.getProperty('flutter.versionCode') ?: '1'
-def flutterVersionName = localProperties.getProperty('flutter.versionName') ?: '1.0'
+val flutterVersionCode: String = localProperties.getProperty("flutter.versionCode") ?: "1"
+val flutterVersionName: String = localProperties.getProperty("flutter.versionName") ?: "1.0"
 
 android {
-    namespace "com.howdy.attendance"
-    compileSdk 34
-    ndkVersion flutter.ndkVersion
+    namespace = "com.howdy.attendance"
+    compileSdk = 36
+    ndkVersion = flutter.ndkVersion
 
-            compileOptions {
-                coreLibraryDesugaringEnabled true
-                sourceCompatibility JavaVersion.VERSION_1_8
-                        targetCompatibility JavaVersion.VERSION_1_8
-            }
+    compileOptions {
+        isCoreLibraryDesugaringEnabled = true
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+    }
 
     kotlinOptions {
-        jvmTarget = '1.8'
+        jvmTarget = "1.8"
     }
 
     sourceSets {
-        main.java.srcDirs += 'src/main/kotlin'
+        getByName("main").java.srcDirs("src/main/kotlin")
     }
 
     defaultConfig {
-        applicationId "com.howdy.attendance"
-        minSdkVersion 21
-        targetSdkVersion 34
-        versionCode flutterVersionCode.toInteger()
-        versionName flutterVersionName
-                multiDexEnabled true
+        applicationId = "com.howdy.attendance"
+        minSdk = flutter.minSdkVersion
+        targetSdk = 34
+        versionCode = flutterVersionCode.toInt()
+        versionName = flutterVersionName
+        multiDexEnabled = true
     }
 
     // ==========================
@@ -54,32 +56,31 @@ android {
     flavorDimensions += "app"
 
     productFlavors {
-        user {
-            dimension "app"
-            applicationIdSuffix ""        // base id: com.howdy.attendance
-            versionNameSuffix ""
-            resValue "string", "app_name", "Attendance"
+        create("user") {
+            dimension = "app"
+            // base id: com.howdy.attendance — no suffix
+            resValue("string", "app_name", "Attendance")
         }
-        admin {
-            dimension "app"
-            applicationIdSuffix ".admin"  // com.howdy.attendance.admin
-            versionNameSuffix "-admin"
-            resValue "string", "app_name", "Attendance Admin"
+        create("admin") {
+            dimension = "app"
+            applicationIdSuffix = ".admin"  // com.howdy.attendance.admin
+            versionNameSuffix = "-admin"
+            resValue("string", "app_name", "Attendance Admin")
         }
     }
 
     buildTypes {
-        release {
+        getByName("release") {
             // For real production builds, configure signing here
-            signingConfig signingConfigs.debug
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 }
 
 flutter {
-    source '../..'
+    source = "../.."
 }
 
 dependencies {
-    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
 }
